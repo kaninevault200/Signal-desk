@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple demo submission page.">
+  <title>Signal Desk — Demo Form</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111318; --panel:#191c23; --panel2:#20242d; --line:#303641; --muted:#a5adba; --cyan:#36c9c2; --white:#f3f5f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% -15%,#26323b 0,transparent 55%),var(--bg); color:var(--white); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { width:min(680px,calc(100% - 32px)); margin:64px auto; }
+    .brand { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+    .mark { width:40px;height:40px;border-radius:12px;background:#243d42;color:var(--cyan);display:grid;place-items:center;font-weight:800;font-size:19px; }
+    .brand strong { letter-spacing:.08em; font-size:13px; }
+    .brand small { display:block;color:var(--muted);font-size:12px;letter-spacing:0; }
+    .panel { background:rgba(25,28,35,.96); border:1px solid var(--line); border-radius:18px; padding:28px; box-shadow:0 18px 60px #0005; }
+    .eyebrow { color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase; }
+    h1 { margin:8px 0 6px;font-size:clamp(27px,5vw,36px);letter-spacing:-.04em; }
+    .intro { color:var(--muted);margin:0 0 25px; }
+    label { display:block;font-size:13px;font-weight:650;margin:17px 0 7px; }
+    input,select,textarea { width:100%; border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--white);padding:12px 13px;font:inherit;outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--cyan);box-shadow:0 0 0 3px #36c9c21c; }
+    textarea { min-height:125px;resize:vertical; }
+    .hint { color:var(--muted);font-size:11px;margin-top:6px; }
+    .consent { display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:12px;margin:18px 0; }
+    .consent input { width:16px;height:16px;margin:2px 0 0;accent-color:var(--cyan); }
+    button { width:100%;border:0;border-radius:10px;background:var(--cyan);color:#07191a;padding:13px 16px;font-weight:800;font-size:14px;cursor:pointer; }
+    button:disabled { opacity:.55;cursor:wait; }
+    #status { min-height:24px;margin:14px 0 0;font-size:13px;color:var(--muted); }
+    .foot { text-align:center;color:#818a98;font-size:11px;margin:18px 0 0; }
+    @media(max-width:520px){main{margin:28px auto}.panel{padding:21px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <div class="mark">S</div>
+      <div><strong>SIGNAL DESK</strong><small>Community demo portal</small></div>
+    </div>
+    <section class="panel">
+      <div class="eyebrow">Open submission</div>
+      <h1>Send a message.</h1>
+      <p class="intro">A small demo form that sends your message to the site owner's Discord notification channel.</p>
+      <form id="demoForm">
+        <label for="demoName">Display name</label>
+        <input id="demoName" name="demoName" maxlength="24" required placeholder="e.g. DemoUser123" autocomplete="off">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="Game feedback">Game feedback</option>
+          <option value="Website feedback">Website feedback</option>
+          <option value="Other">Other</option>
+        </select>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" maxlength="500" required placeholder="Write a message (up to 500 characters)"></textarea>
+        <div class="hint">Do not include passwords, verification codes, payment details, or other private information.</div>
+        <label class="consent"><input type="checkbox" id="consent" required><span>I understand that the display name, category, and message above will be sent to the site owner's Discord notification channel.</span></label>
+        <button id="submitButton" type="submit">Send submission</button>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p class="foot">Demo portal • No account required • No password or verification-code fields</p>
+  </main>
+  <script>
+    const form = document.getElementById("demoForm");
+    const button = document.getElementById("submitButton");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.textContent = "Sending…";
+      const body = {
+        demoName: document.getElementById("demoName").value,
+        category: document.getElementById("category").value,
+        message: document.getElementById("message").value,
+        consent: document.getElementById("consent").checked
+      };
+
+      try {
+        const response = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Submission failed.");
+        status.textContent = result.message;
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || "Something went wrong.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
